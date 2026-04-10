@@ -1,0 +1,17 @@
+{% extends 'history/base.html' %}
+
+{% block title %}Danh sách bài học{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">📚 Tất cả bài học lịch sử</h1>
+<div class="list-group">
+    {% for lesson in lessons %}
+        <a href="{% url 'history:lesson_detail' lesson.dynasty.slug %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <span><strong>{{ lesson.dynasty.name }}</strong> – {{ lesson.title }}</span>
+            <span class="badge bg-primary rounded-pill">👉 Học ngay</span>
+        </a>
+    {% empty %}
+        <p>Chưa có bài học nào.</p>
+    {% endfor %}
+</div>
+{% endblock %}

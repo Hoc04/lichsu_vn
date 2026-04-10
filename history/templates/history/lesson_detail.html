@@ -1,0 +1,92 @@
+{% extends 'history/base.html' %}
+{% load static %}
+
+{% block title %}{{ lesson.title }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .quiz-question { background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+    .choice-item { margin-bottom: 0.5rem; }
+    .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin-bottom: 2rem; }
+    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .correct-feedback { color: green; }
+    .incorrect-feedback { color: red; }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'history:home' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'history:lesson_list' %}">Học tập</a></li>
+        <li class="breadcrumb-item active">{{ lesson.dynasty.name }}</li>
+    </ol>
+</nav>
+
+<h1>{{ lesson.dynasty.name }}: {{ lesson.title }}</h1>
+<p class="lead">{{ lesson.content }}</p>
+
+<!-- Video YouTube -->
+<div class="video-container">
+    <iframe src="{{ lesson.get_embed_url }}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
+
+<!-- Phần Quiz -->
+<h2 class="mt-5">📝 Kiểm tra kiến thức: {{ lesson.dynasty.name }}</h2>
+{% if questions %}
+    <form method="post" action="{% url 'history:quiz_submit' lesson.id %}" id="quiz-form">
+        {% csrf_token %}
+        {% for question in questions %}
+            <div class="quiz-question">
+                <p><strong>Câu {{ forloop.counter }}:</strong> {{ question.text }}</p>
+                <div class="choices ms-3">
+                    {% for choice in question.choices.all %}
+                        <div class="form-check choice-item">
+                            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_{{ choice.id }}" value="{{ choice.id }}">
+                            <label class="form-check-label" for="q{{ question.id }}_{{ choice.id }}">
+                                {{ choice.text }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="feedback mt-2" id="feedback-{{ question.id }}"></div>
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-success btn-lg">Nộp bài & Xem kết quả</button>
+    </form>
+
+    <!-- Hiển thị kết quả nếu có (từ session) -->
+    {% if request.session.quiz_result %}
+        {% with result=request.session.quiz_result %}
+        <div class="alert alert-info mt-4">
+            <h4>Kết quả: {{ result.score }} / {{ result.total }} câu đúng</h4>
+            <ul>
+                {% for r in result.results %}
+                    <li>{{ r.question }} - 
+                        {% if r.correct %}
+                            <span class="text-success">Đúng ✓</span>
+                        {% else %}
+                            <span class="text-danger">Sai ✗</span>
+                            {% if r.correct_answer %} (Đáp án đúng: {{ r.correct_answer }}){% endif %}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endwith %}
+        {# Xóa session sau khi hiển thị #}
+        {{ request.session.quiz_result|default:"" }}
+    {% endif %}
+{% else %}
+    <p>Chưa có câu hỏi cho bài học này.</p>
+{% endif %}
+
+<a href="{% url 'history:lesson_list' %}" class="btn btn-secondary mt-4">← Quay lại danh sách</a>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Có thể dùng JavaScript để chấm điểm ngay không cần reload, nhưng mình để form submit cho đơn giản
+    // Nếu muốn AJAX, bạn có thể viết thêm.
+</script>
+{% endblock %}

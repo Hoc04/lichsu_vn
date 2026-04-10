@@ -1,0 +1,41 @@
+[
+    {
+      "model": "history.dynasty",
+      "pk": 1,
+      "fields": {
+        "name": "Nhà Ngô",
+        "description": "Triều đại mở đầu thời kỳ độc lập...",
+        "order": 1,
+        "slug": "nha-ngo"
+      }
+    },
+    {
+      "model": "history.lesson",
+      "pk": 1,
+      "fields": {
+        "dynasty": 1,
+        "title": "Nhà Ngô (939-965)",
+        "content": "Ngô Quyền đánh bại quân Nam Hán...",
+        "video_url": "https://youtu.be/RjCWU2RDEh4?t=0",
+        "youtube_start_seconds": 0
+      }
+    },
+    {
+      "model": "history.question",
+      "pk": 1,
+      "fields": {
+        "lesson": 1,
+        "text": "Người sáng lập nhà Ngô là ai?"
+      }
+    },
+    {
+      "model": "history.choice",
+      "pk": 1,
+      "fields": {
+        "question": 1,
+        "text": "Ngô Quyền",
+        "is_correct": true
+      }
+    }
+    
+  ]

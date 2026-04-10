@@ -1,0 +1,46 @@
+{% extends 'history/base.html' %}
+{% load static %}
+
+{% block title %}Trang chủ - Lịch Sử Việt Nam{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-4 text-primary">Hành trình 4000 năm lịch sử</h1>
+    <p class="lead">Khám phá các triều đại và sự kiện quan trọng của dân tộc Việt Nam</p>
+</div>
+
+<div class="row">
+    {% for dynasty in dynasties %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                {% with first_lesson=dynasty.lessons.first %}
+                    {% if first_lesson and first_lesson.thumbnail %}
+                        <img src="{{ first_lesson.thumbnail.url }}" class="card-img-top" alt="{{ dynasty.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <img src="{% static 'history/images/default-thumb.jpg' %}" class="card-img-top" alt="Ảnh mặc định" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                {% endwith %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ dynasty.name }}</h5>
+                    <p class="card-text">
+                        {% if dynasty.description %}
+                            {{ dynasty.description|truncatewords:20 }}
+                        {% else %}
+                            Khám phá lịch sử triều đại {{ dynasty.name }}.
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'history:lesson_detail' dynasty.slug %}" class="btn btn-outline-primary">
+                        Xem bài học <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning text-center">
+                <i class="bi bi-exclamation-triangle"></i> Chưa có dữ liệu. Vui lòng thêm triều đại trong Admin.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
